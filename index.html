@@ -9,117 +9,153 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Instrument+Sans:wght@400;500;600&display=swap">
 <style>
-/* Layout: one column. Backup banner, hero total, today's goal, five prayer rows (hues follow the day from dawn to night), history, backup. Popups for adding, editing and logging by date. */
+/* Layout: four views (Utama, Harian, Sejarah, Tetapan) switched by a bottom tab bar like a phone app. Calm green with one deep-green hero card; prayer hues follow the day from dawn to night. */
 :root{
-  --bg:#F2F5F3; --surface:#FFFFFF; --surface2:#E7EDEA; --fg:#14211D; --muted:#566862; --line:#D3DDD8;
+  --bg:#F3F6F4; --surface:#FFFFFF; --surface2:#EBF1EE; --fg:#13211C; --muted:#5A6D66; --line:#DCE5E0;
   --accent:#1B6B58; --accent-fg:#FFFFFF; --danger:#B3362E; --on-danger:#FFFFFF; --haid:#7B4FA8; --on-haid:#FFFFFF;
   --p-subuh:#4B5BB5; --p-zohor:#B8901A; --p-asar:#CC7A22; --p-maghrib:#BC4A58; --p-isyak:#2F3B73;
+  --hero-a:#1F7561; --hero-b:#10443A; --hero-fg:#FFFFFF; --hero-muted:rgba(255,255,255,.76);
+  --hero-chip:rgba(255,255,255,.14); --hero-track:rgba(255,255,255,.26); --hero-btn:#FFFFFF; --hero-btn-fg:#10443A;
+  --shadow:0 1px 2px rgba(19,33,28,.05),0 10px 28px rgba(19,33,28,.06);
   --f-display:'Fraunces',Georgia,'Times New Roman',serif;
   --f-body:'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#0E1613; --surface:#16211D; --surface2:#1F2D28; --fg:#E6EFEB; --muted:#9AADA6; --line:#2B3B35;
+    --bg:#0C1411; --surface:#15201C; --surface2:#1D2B26; --fg:#E7F0EC; --muted:#9BB0A8; --line:#283832;
     --accent:#4FB79A; --accent-fg:#06241C; --danger:#F07A70; --on-danger:#2A0A07; --haid:#C29BE8; --on-haid:#1E0F2B;
     --p-subuh:#8F9CFF; --p-zohor:#E0B83F; --p-asar:#F0A04B; --p-maghrib:#E8788A; --p-isyak:#8C9BDB;
+    --hero-a:#1F5143; --hero-b:#12302A; --hero-fg:#F1F8F5; --hero-muted:rgba(241,248,245,.74);
+    --hero-chip:rgba(255,255,255,.1); --hero-track:rgba(255,255,255,.2); --hero-btn:#E7F0EC; --hero-btn-fg:#12302A;
+    --shadow:0 1px 0 rgba(0,0,0,.35);
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0E1613; --surface:#16211D; --surface2:#1F2D28; --fg:#E6EFEB; --muted:#9AADA6; --line:#2B3B35;
+  --bg:#0C1411; --surface:#15201C; --surface2:#1D2B26; --fg:#E7F0EC; --muted:#9BB0A8; --line:#283832;
   --accent:#4FB79A; --accent-fg:#06241C; --danger:#F07A70; --on-danger:#2A0A07; --haid:#C29BE8; --on-haid:#1E0F2B;
   --p-subuh:#8F9CFF; --p-zohor:#E0B83F; --p-asar:#F0A04B; --p-maghrib:#E8788A; --p-isyak:#8C9BDB;
+  --hero-a:#1F5143; --hero-b:#12302A; --hero-fg:#F1F8F5; --hero-muted:rgba(241,248,245,.74);
+  --hero-chip:rgba(255,255,255,.1); --hero-track:rgba(255,255,255,.2); --hero-btn:#E7F0EC; --hero-btn-fg:#12302A;
+  --shadow:0 1px 0 rgba(0,0,0,.35);
   color-scheme:dark;
 }
 *{box-sizing:border-box}
 body{
   background:var(--bg); color:var(--fg); font-family:var(--f-body); font-size:15px; line-height:1.5;
-  padding-block:20px 56px;
+  padding-block:14px calc(96px + env(safe-area-inset-bottom,0px));
   padding-left:max(16px,env(safe-area-inset-left,0px));
   padding-right:max(16px,env(safe-area-inset-right,0px));
 }
-.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.wrap{max-width:720px;margin:0 auto}
+.view{display:none;flex-direction:column;gap:16px}
+.view.on{display:flex}
 h1,h2{font-family:var(--f-display);font-weight:600;margin:0;text-wrap:balance}
-h1{font-size:26px;line-height:1.15}
+h1{font-size:28px;line-height:1.12;letter-spacing:-.01em}
 h2{font-size:19px;line-height:1.25}
 p{margin:0}
 button,input,textarea,select{font:inherit;color:inherit}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.top p{color:var(--muted);margin-top:4px;max-width:44ch}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);flex:none}
-.seg button{border:0;background:transparent;padding:7px 12px;min-height:36px;cursor:pointer;color:var(--muted);font-weight:500}
-.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
-.banner{background:color-mix(in srgb,var(--p-zohor) 16%,var(--surface));border:1px solid var(--p-zohor);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.vhead{padding:6px 2px 2px}
+.vhead p{color:var(--muted);margin-top:4px;max-width:40ch}
+
+/* cards */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0;box-shadow:var(--shadow)}
+.panel.flat{border:0;padding:0;background:transparent;box-shadow:none}
+.banner{background:color-mix(in srgb,var(--p-zohor) 15%,var(--surface));border:1px solid color-mix(in srgb,var(--p-zohor) 60%,var(--line));border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
 .eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
-.big{font-family:var(--f-display);font-weight:600;font-size:clamp(46px,13vw,76px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.big{font-family:var(--f-display);font-weight:600;font-size:clamp(52px,16vw,84px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .goalnum{font-family:var(--f-display);font-weight:600;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
 .sub{color:var(--muted)}
-.bar{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.bar{height:9px;border-radius:99px;background:var(--surface2);overflow:hidden}
 .bar>span{display:block;height:100%;width:0;background:var(--c,var(--accent));border-radius:99px;transition:width .3s ease}
-.pace{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0;padding:0;list-style:none}
-.pace li{background:var(--surface2);border-radius:10px;padding:9px 12px;min-width:0}
+.sechead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hint{color:var(--muted);font-size:13px}
+.msg{min-height:20px;font-size:13px;color:var(--accent);font-weight:500}
+.msg.err{color:var(--danger)}
+.status{color:var(--muted);font-size:13px;text-align:center;padding-top:4px}
+
+/* hero */
+.hero{border:0;color:var(--hero-fg);gap:12px;padding:22px 20px 20px;
+  background:radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.16),transparent 55%),linear-gradient(160deg,var(--hero-a),var(--hero-b))}
+.hero .eyebrow,.hero .sub,.hero .hint{color:var(--hero-muted)}
+.hero h2{color:var(--hero-fg);font-size:23px}
+.hero .bar{background:var(--hero-track)}
+.hero .bar>span{background:var(--hero-fg)}
+.hero .pace li{background:var(--hero-chip)}
+.hero .pace small{color:var(--hero-muted)}
+#heroMain,#welcome{display:flex;flex-direction:column;gap:10px}
+.pace{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.pace li{background:var(--surface2);border-radius:12px;padding:9px 12px;min-width:0}
 .pace small{display:block;color:var(--muted);font-size:12px}
 .pace b{font-weight:600;font-variant-numeric:tabular-nums}
-.sechead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-.prow{padding:14px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:9px}
-.prow:first-child{border-top:0;padding-top:2px}
-.prow-top,.prow-bot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.pname{display:inline-flex;align-items:center;gap:8px;font-weight:600}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
-.prem b{font-family:var(--f-display);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
-.prem small,.pmeta{color:var(--muted);font-size:13px}
-.pmeta{font-variant-numeric:tabular-nums}
-.pbtns{display:flex;gap:6px}
-.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;min-height:40px;min-width:44px;padding:0 14px;cursor:pointer;font-weight:500;font-variant-numeric:tabular-nums}
+
+/* buttons */
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:12px;min-height:44px;min-width:44px;padding:0 16px;cursor:pointer;font-weight:500;font-variant-numeric:tabular-nums}
 .btn:hover:not(:disabled){border-color:var(--accent)}
 .btn:disabled{opacity:.4;cursor:default}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:600}
-.btn.small{min-height:34px;padding:0 12px;font-size:14px}
-.btn.link{border:0;background:transparent;color:var(--muted);text-decoration:underline;min-width:0;padding:0 6px}
+.btn.light{background:var(--hero-btn);border-color:var(--hero-btn);color:var(--hero-btn-fg);font-weight:600}
+.btn.small{min-height:40px;padding:0 14px;font-size:14px}
+.btn.link{border:0;background:transparent;color:var(--muted);text-decoration:underline;min-width:0;min-height:36px;padding:0 6px}
 .btn.danger{color:var(--danger);border-color:var(--danger)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);flex:none}
+.seg button{border:0;background:transparent;padding:7px 14px;min-height:40px;cursor:pointer;color:var(--muted);font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+
+/* prayer list (Utama) */
+.plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.prow{padding:16px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.prow:first-child{border-top:0;padding-top:2px}
+.prow-top,.prow-bot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pname{display:inline-flex;align-items:center;gap:9px;font-weight:600;font-size:16px}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--c);flex:none}
+.prem b{font-family:var(--f-display);font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.prem small,.pmeta{color:var(--muted);font-size:13px}
+.pmeta{font-variant-numeric:tabular-nums}
+.pbtns{display:flex;gap:6px}
+
+/* forms */
 .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fields.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .field{display:flex;flex-direction:column;gap:5px;min-width:0}
 .field label,.legend{font-size:13px;color:var(--muted);font-weight:500}
-input[type=number],input[type=text],input[type=date],select{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px}
+input[type=number],input[type=text],input[type=date],select{width:100%;min-height:46px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px}
 input[type=number]{font-variant-numeric:tabular-nums}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{position:relative}
 .chip input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
-.chip span{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--muted);font-weight:500}
+.chip span{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 15px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--muted);font-weight:500}
 .chip span::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
 .chip input:checked+span{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--surface));color:var(--fg)}
 .chip input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
 .qgrid{display:flex;flex-direction:column;gap:10px}
 .qrow{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px;align-items:center}
 .qrow small{display:block;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
-.preview{background:var(--surface2);border-radius:10px;padding:10px 12px;font-variant-numeric:tabular-nums}
-.hint{color:var(--muted);font-size:13px}
-.msg{min-height:20px;font-size:13px;color:var(--accent);font-weight:500}
-.msg.err{color:var(--danger)}
+.preview{background:var(--surface2);border-radius:12px;padding:11px 13px;font-variant-numeric:tabular-nums}
+.check{display:flex;align-items:flex-start;gap:10px;font-size:14px;cursor:pointer}
+.check input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--accent)}
+
+/* history */
 .hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-.hitem{padding:12px 0;border-top:1px solid var(--line);display:flex;gap:12px;justify-content:space-between;align-items:flex-start}
-.hitem:first-child{border-top:0}
+.hitem{padding:14px 0;border-top:1px solid var(--line);display:flex;gap:12px;justify-content:space-between;align-items:flex-start}
+.hitem:first-child{border-top:0;padding-top:2px}
 .hbody{min-width:0;display:flex;flex-direction:column;gap:4px}
 .htitle{font-weight:600;overflow-wrap:anywhere}
 .hsub{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
-.kind{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:99px;margin-right:8px;vertical-align:1px;background:var(--surface2);color:var(--muted)}
+.kind{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2px 9px;border-radius:99px;margin-right:8px;vertical-align:1px;background:var(--surface2);color:var(--muted)}
 .kind.q{background:color-mix(in srgb,var(--accent) 18%,var(--surface));color:var(--accent)}
 .hact{display:flex;gap:6px;flex:none;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.goalrow{gap:8px}
-.importbox{background:var(--surface2);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px}
-textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
-.status{color:var(--muted);font-size:13px;text-align:center}
-.trk-nav{display:flex;align-items:center;gap:8px}
-.trk-date{font-family:var(--f-display);font-weight:600;font-size:18px;flex:1;min-width:0;text-align:center}
-.trow{padding:12px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+
+/* tracker (Harian) */
+.trk-nav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px}
+.trk-date{font-family:var(--f-display);font-weight:600;font-size:19px;text-align:center;min-width:0}
+.trow{padding:14px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:9px}
 .trow:first-child{border-top:0;padding-top:2px}
-.stseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.st{border:1px solid var(--line);background:var(--bg);border-radius:10px;min-height:42px;padding:0 6px;cursor:pointer;font-weight:500;color:var(--muted)}
+.stseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.st{border:1px solid var(--line);background:var(--bg);border-radius:12px;min-height:46px;padding:0 6px;cursor:pointer;font-weight:500;color:var(--muted)}
 .st:hover{border-color:var(--accent)}
 .st[aria-pressed="true"][data-v="sudah"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:600}
 .st[aria-pressed="true"][data-v="lewat"]{background:var(--p-zohor);border-color:var(--p-zohor);color:#1B1500;font-weight:600}
@@ -128,20 +164,10 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:
 .stseg.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 .stseg.four .st{font-size:13px;padding:0 2px}
 @media (max-width:360px){.stseg.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.perlu{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--haid) 18%,var(--surface));color:var(--fg);margin-left:6px;vertical-align:1px}
-.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
-.switch span{font-weight:600}
-.switch input{appearance:none;-webkit-appearance:none;flex:none;width:48px;height:28px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);position:relative;cursor:pointer;margin:0;transition:background .2s}
-.switch input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:transform .2s,background .2s}
-.switch input:checked{background:var(--accent);border-color:var(--accent)}
-.switch input:checked::after{transform:translateX(20px);background:var(--accent-fg)}
-.check{display:flex;align-items:flex-start;gap:10px;font-size:14px;cursor:pointer}
-.check input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--accent)}
-.fields.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media (max-width:420px){.fields.two{grid-template-columns:minmax(0,1fr)}}
+.perlu{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--haid) 18%,var(--surface));color:var(--fg);margin-left:8px;vertical-align:1px}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .cal-h{font-size:11px;color:var(--muted);text-align:center;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding-bottom:2px}
-.cd{border:1px solid transparent;background:var(--surface2);border-radius:10px;min-height:52px;min-width:0;padding:5px 2px 6px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:4px;cursor:pointer;font-variant-numeric:tabular-nums;font-size:13px}
+.cd{border:1px solid transparent;background:var(--surface2);border-radius:12px;min-height:54px;min-width:0;padding:6px 2px 7px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:4px;cursor:pointer;font-variant-numeric:tabular-nums;font-size:13px}
 .cd:disabled{opacity:.35;cursor:default}
 .cd.today{border-color:var(--accent)}
 .cd[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 22%,var(--surface));border-color:var(--accent);font-weight:600}
@@ -154,117 +180,231 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:
 .legend-row{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .legend-row span{display:inline-flex;align-items:center;gap:6px}
 .legend-row i{width:9px;height:9px;border-radius:50%;display:inline-block}
-.calhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.calhead strong{font-family:var(--f-display);font-weight:600;font-size:16px;text-align:center;flex:1}
+.calhead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px}
+.calhead strong{font-family:var(--f-display);font-weight:600;font-size:17px;text-align:center}
+
+/* settings (Tetapan) */
+.setgroup{display:flex;flex-direction:column;gap:8px}
+.setlabel{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:0 4px}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.setrow:first-child{border-top:0;padding-top:0}
+.setrow:last-child{padding-bottom:0}
+.setrow>div{min-width:0}
+.setrow b{display:block;font-weight:600}
+.setrow .hint{margin-top:2px}
+.stepper{display:flex;align-items:center;gap:8px;flex:none}
+.stepper input{width:72px;text-align:center}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;width:100%}
+.switch b{font-weight:600}
+.switch input{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:30px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);position:relative;cursor:pointer;margin:0;transition:background .2s}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--muted);transition:transform .2s,background .2s}
+.switch input:checked{background:var(--accent);border-color:var(--accent)}
+.switch input:checked::after{transform:translateX(22px);background:var(--accent-fg)}
+.importbox{background:var(--surface2);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+.foot{text-align:center;color:var(--muted);font-size:12px;padding:4px 0 0}
+
+/* bottom tab bar */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--surface) 94%,transparent);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);
+  padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+.tabs{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;border:0;background:transparent;border-radius:14px;color:var(--muted);font-size:11.5px;font-weight:600;cursor:pointer;padding:6px 2px}
+.tab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab[aria-current="page"]{color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,transparent)}
+
+/* popups */
 .overlay{position:fixed;inset:0;z-index:50;background:rgba(8,14,12,.55);display:flex;align-items:flex-end;justify-content:center;
   padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 .modal{background:var(--surface);color:var(--fg);width:100%;max-width:520px;max-height:100%;overflow-y:auto;border:1px solid var(--line);
-  border-radius:16px 16px 0 0;padding:18px 18px max(18px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(20px,env(safe-area-inset-bottom,0px));z-index:60;
-  background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:500;max-width:calc(100% - 32px)}
-@media (min-width:600px){.overlay{align-items:center;padding:20px}.modal{border-radius:16px;max-height:calc(100% - 8px)}}
-@media (pointer:coarse){.btn{min-height:44px}.btn.small{min-height:42px}.seg button{min-height:42px}.chip span{min-height:44px}}
+  border-radius:22px 22px 0 0;padding:20px 18px max(20px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:60;
+  background:var(--fg);color:var(--bg);padding:11px 18px;border-radius:12px;font-weight:500;max-width:calc(100% - 32px)}
+@media (min-width:600px){.overlay{align-items:center;padding:20px}.modal{border-radius:22px;max-height:calc(100% - 8px)}}
 @media (max-width:520px){
   #openAdd{width:100%}
   .pbtns{width:100%}
   .pbtns .btn{flex:1}
   .panel{padding:16px}
+  .hero{padding:20px 18px 18px}
   .overlay .btn.primary{flex:1}
 }
-@media (max-width:420px){.fields{gap:8px}.hitem{flex-direction:column}.hact{justify-content:flex-start}}
-@media (prefers-reduced-motion:reduce){.bar>span{transition:none}}
+@media (max-width:420px){.fields{gap:8px}.fields.two{grid-template-columns:minmax(0,1fr)}.hitem{flex-direction:column}.hact{justify-content:flex-start}}
+@media (prefers-reduced-motion:reduce){.bar>span,.switch input,.switch input::after{transition:none}}
 </style>
 
-</head>
-<body>
 <div class="wrap">
-  <header class="top">
-    <div>
+
+  <!-- Utama -->
+  <main class="view on" id="v-utama">
+    <header class="vhead">
       <h1>Qada Solat</h1>
       <p data-i18n="tagline"></p>
-    </div>
-    <div class="seg" role="group" aria-label="Bahasa / Language">
-      <button type="button" data-lang="ms" aria-pressed="true">BM</button>
-      <button type="button" data-lang="en" aria-pressed="false">EN</button>
-    </div>
-  </header>
+    </header>
 
-  <div class="banner" id="backupBanner" role="status" hidden>
-    <p id="bannerText"></p>
-    <div class="row">
-      <button type="button" class="btn primary small" id="bannerNow" data-i18n="bnNow"></button>
-      <button type="button" class="btn small" id="bannerLater" data-i18n="bnLater"></button>
-    </div>
-  </div>
-
-  <section class="panel" aria-live="polite">
-    <p class="eyebrow" data-i18n="remaining"></p>
-    <p class="big" id="bigNum">0</p>
-    <p class="sub" id="heroSub"></p>
-    <div class="bar" id="overallBar" hidden><span id="overallFill"></span></div>
-    <p class="hint" id="overallPct"></p>
-    <div id="paceBox" hidden>
-      <p class="eyebrow" data-i18n="paceTitle" style="margin-bottom:8px"></p>
-      <ul class="pace" id="pace"></ul>
-    </div>
-    <div class="row"><button type="button" class="btn primary" id="openAdd" data-i18n="openAdd"></button></div>
-  </section>
-
-  <section class="panel" id="trackerPanel">
-    <div class="sechead">
-      <h2 data-i18n="trkTitle"></h2>
-      <span class="hint" id="trkStreak"></span>
-    </div>
-    <div class="trk-nav">
-      <button type="button" class="btn small" id="trkPrev">‹</button>
-      <div class="trk-date" id="trkDate" aria-live="polite"></div>
-      <button type="button" class="btn small" id="trkNext">›</button>
-    </div>
-    <div class="row">
-      <button type="button" class="btn small" id="trkToday" data-i18n="trkNow"></button>
-      <button type="button" class="btn small" id="openHaid" data-i18n="hdOpen" hidden></button>
-    </div>
-    <ul class="plist" id="trkList"></ul>
-    <p class="hint" id="trkSummary"></p>
-    <p class="hint" data-i18n="trkNote"></p>
-    <p class="hint" id="trkHaidInfo" data-i18n="trkHaidInfo" hidden></p>
-    <p class="hint" id="haidNote"><span data-i18n="haidNoteA"></span> <button type="button" class="btn link" id="haidNoteBtn" data-i18n="haidNoteBtn"></button></p>
-    <div class="calhead">
-      <button type="button" class="btn small" id="calPrev">‹</button>
-      <strong id="calTitle"></strong>
-      <button type="button" class="btn small" id="calNext">›</button>
-    </div>
-    <div class="cal" id="calGrid"></div>
-    <div class="legend-row" id="calLegend"></div>
-  </section>
-
-  <section class="panel" id="dailyPanel" hidden>
-    <div class="sechead">
-      <h2 data-i18n="today"></h2>
-      <span class="hint" id="streakLine"></span>
-    </div>
-    <p class="goalnum" id="goalNum"></p>
-    <div class="bar" id="goalBar"><span id="goalFill"></span></div>
-    <p class="msg" id="goalMsg"></p>
-    <div class="row goalrow">
-      <label for="goalInput" class="legend" data-i18n="goalLabel"></label>
-      <button type="button" class="btn small" id="goalMinus" aria-label="−1">−</button>
-      <input type="number" id="goalInput" min="0" max="500" inputmode="numeric" style="width:84px;text-align:center">
-      <button type="button" class="btn small" id="goalPlus" aria-label="+1">+</button>
-    </div>
-    <p class="hint" data-i18n="goalHint"></p>
-  </section>
-
-  <section class="panel">
-    <div class="sechead">
-      <h2 data-i18n="perPrayer"></h2>
+    <div class="banner" id="backupBanner" role="status" hidden>
+      <p id="bannerText"></p>
       <div class="row">
-        <button type="button" class="btn small" id="openQada" data-i18n="logByDate"></button>
-        <button type="button" class="btn small" id="allOne" data-i18n="allOne"></button>
+        <button type="button" class="btn primary small" id="bannerNow" data-i18n="bnNow"></button>
+        <button type="button" class="btn small" id="bannerLater" data-i18n="bnLater"></button>
       </div>
     </div>
-    <ul class="plist" id="plist"></ul>
-  </section>
+
+    <section class="panel hero" aria-live="polite">
+      <div id="welcome" hidden>
+        <h2 data-i18n="welcomeT"></h2>
+        <p class="sub" data-i18n="welcomeP"></p>
+      </div>
+      <div id="heroMain">
+        <p class="eyebrow" data-i18n="remaining"></p>
+        <p class="big" id="bigNum">0</p>
+        <p class="sub" id="heroSub"></p>
+        <div class="bar" id="overallBar" hidden><span id="overallFill"></span></div>
+        <p class="hint" id="overallPct"></p>
+        <div id="paceBox" hidden>
+          <p class="eyebrow" data-i18n="paceTitle" style="margin-bottom:8px"></p>
+          <ul class="pace" id="pace"></ul>
+        </div>
+      </div>
+      <div class="row"><button type="button" class="btn light" id="openAdd" data-i18n="openAdd"></button></div>
+    </section>
+
+    <section class="panel" id="dailyPanel" hidden>
+      <div class="sechead">
+        <h2 data-i18n="today"></h2>
+        <span class="hint" id="streakLine"></span>
+      </div>
+      <p class="goalnum" id="goalNum"></p>
+      <div class="bar" id="goalBar"><span id="goalFill"></span></div>
+      <p class="msg" id="goalMsg"></p>
+      <div class="row"><button type="button" class="btn link" id="goalEdit" data-i18n="goalEdit"></button></div>
+    </section>
+
+    <section class="panel">
+      <div class="sechead">
+        <h2 data-i18n="perPrayer"></h2>
+        <div class="row">
+          <button type="button" class="btn small" id="openQada" data-i18n="logByDate"></button>
+          <button type="button" class="btn small" id="allOne" data-i18n="allOne"></button>
+        </div>
+      </div>
+      <ul class="plist" id="plist"></ul>
+    </section>
+  </main>
+
+  <!-- Harian -->
+  <main class="view" id="v-harian">
+    <header class="vhead"><h1 data-i18n="trkTitle"></h1></header>
+
+    <section class="panel" id="trackerPanel">
+      <p class="hint" id="trkStreak"></p>
+      <div class="trk-nav">
+        <button type="button" class="btn small" id="trkPrev">‹</button>
+        <div class="trk-date" id="trkDate" aria-live="polite"></div>
+        <button type="button" class="btn small" id="trkNext">›</button>
+      </div>
+      <div class="row">
+        <button type="button" class="btn small" id="trkToday" data-i18n="trkNow"></button>
+        <button type="button" class="btn small" id="openHaid" data-i18n="hdOpen" hidden></button>
+      </div>
+      <ul class="plist" id="trkList"></ul>
+      <p class="hint" id="trkSummary"></p>
+      <p class="hint" data-i18n="trkNote"></p>
+      <p class="hint" id="trkHaidInfo" data-i18n="trkHaidInfo" hidden></p>
+      <p class="hint" id="haidNote"><span data-i18n="haidNoteA"></span> <button type="button" class="btn link" id="haidNoteBtn" data-i18n="haidNoteBtn"></button></p>
+    </section>
+
+    <section class="panel" id="calPanel">
+      <div class="calhead">
+        <button type="button" class="btn small" id="calPrev">‹</button>
+        <strong id="calTitle"></strong>
+        <button type="button" class="btn small" id="calNext">›</button>
+      </div>
+      <div class="cal" id="calGrid"></div>
+      <div class="legend-row" id="calLegend"></div>
+    </section>
+  </main>
+
+  <!-- Sejarah -->
+  <main class="view" id="v-sejarah">
+    <header class="vhead"><h1 data-i18n="histTitle"></h1></header>
+    <section class="panel">
+      <div class="seg" role="group">
+        <button type="button" data-filter="all" aria-pressed="true" data-i18n="fAll"></button>
+        <button type="button" data-filter="tinggal" aria-pressed="false" data-i18n="fMissed"></button>
+        <button type="button" data-filter="qada" aria-pressed="false" data-i18n="fQada"></button>
+      </div>
+      <ul class="hist" id="hist"></ul>
+      <div class="row"><button type="button" class="btn small" id="moreBtn" data-i18n="more" hidden></button></div>
+    </section>
+  </main>
+
+  <!-- Tetapan -->
+  <main class="view" id="v-tetapan">
+    <header class="vhead"><h1 data-i18n="settingsTitle"></h1></header>
+
+    <div class="setgroup">
+      <p class="setlabel" data-i18n="setGeneral"></p>
+      <section class="panel">
+        <div class="setrow">
+          <div><b data-i18n="setLang"></b></div>
+          <div class="seg" role="group" aria-label="Bahasa / Language">
+            <button type="button" data-lang="ms" aria-pressed="true">BM</button>
+            <button type="button" data-lang="en" aria-pressed="false">EN</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="setgroup">
+      <p class="setlabel" data-i18n="setWorship"></p>
+      <section class="panel" id="settingsPanel">
+        <div class="setrow">
+          <label class="switch" for="haidToggle"><div><b data-i18n="haidLabel"></b><p class="hint" data-i18n="haidHint"></p></div><input type="checkbox" id="haidToggle" role="switch"></label>
+        </div>
+        <div class="setrow">
+          <div><b data-i18n="goalLabel"></b><p class="hint" data-i18n="goalHint"></p></div>
+          <div class="stepper">
+            <button type="button" class="btn small" id="goalMinus" aria-label="−1">−</button>
+            <input type="number" id="goalInput" min="0" max="500" inputmode="numeric" aria-label="Sasaran">
+            <button type="button" class="btn small" id="goalPlus" aria-label="+1">+</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="setgroup">
+      <p class="setlabel" data-i18n="setData"></p>
+      <section class="panel">
+        <div>
+          <b data-i18n="backupTitle"></b>
+          <p class="hint" data-i18n="backupText"></p>
+        </div>
+        <p class="hint" id="lastBackupLine"></p>
+        <div class="row">
+          <button type="button" class="btn primary" id="exportBtn" data-i18n="exportBtn"></button>
+          <button type="button" class="btn" id="importBtn" data-i18n="importBtn"></button>
+          <input type="file" id="importFile" accept=".json,application/json" hidden>
+        </div>
+        <div class="importbox" id="importBox" hidden>
+          <p id="importInfo"></p>
+          <div class="row">
+            <button type="button" class="btn primary small" id="impMerge" data-i18n="merge"></button>
+            <button type="button" class="btn small danger" id="impReplace" data-i18n="replace"></button>
+            <button type="button" class="btn small" id="impCancel" data-i18n="cancel"></button>
+          </div>
+        </div>
+        <div id="fallbackBox" hidden>
+          <button type="button" class="btn small" id="copyBtn" data-i18n="copy"></button>
+          <textarea id="fallbackTa" readonly aria-label="JSON"></textarea>
+        </div>
+        <p class="msg" id="backupMsg" role="status"></p>
+      </section>
+    </div>
+
+    <p class="status" id="statusLine" role="status"></p>
+    <p class="foot" data-i18n="appFoot"></p>
+  </main>
 
   <div class="overlay" id="addModal" hidden>
   <section class="modal" role="dialog" aria-modal="true" aria-labelledby="addTitle">
@@ -363,50 +503,26 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:
   </div>
   <div class="toast" id="toast" role="status" hidden></div>
 
-  <section class="panel">
-    <div class="sechead">
-      <h2 data-i18n="histTitle"></h2>
-      <div class="seg" role="group">
-        <button type="button" data-filter="all" aria-pressed="true" data-i18n="fAll"></button>
-        <button type="button" data-filter="tinggal" aria-pressed="false" data-i18n="fMissed"></button>
-        <button type="button" data-filter="qada" aria-pressed="false" data-i18n="fQada"></button>
-      </div>
+  <nav class="tabbar" aria-label="Navigasi">
+    <div class="tabs">
+      <button type="button" class="tab" data-go="utama" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span data-i18n="tabHome"></span>
+      </button>
+      <button type="button" class="tab" data-go="harian">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>
+        <span data-i18n="tabDaily"></span>
+      </button>
+      <button type="button" class="tab" data-go="sejarah">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span data-i18n="tabHist"></span>
+      </button>
+      <button type="button" class="tab" data-go="tetapan">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+        <span data-i18n="tabSet"></span>
+      </button>
     </div>
-    <ul class="hist" id="hist"></ul>
-    <div class="row"><button type="button" class="btn small" id="moreBtn" data-i18n="more" hidden></button></div>
-  </section>
-
-  <section class="panel" id="settingsPanel">
-    <h2 data-i18n="settingsTitle"></h2>
-    <label class="switch" for="haidToggle"><span data-i18n="haidLabel"></span><input type="checkbox" id="haidToggle" role="switch"></label>
-    <p class="hint" data-i18n="haidHint"></p>
-  </section>
-
-  <section class="panel">
-    <h2 data-i18n="backupTitle"></h2>
-    <p class="hint" data-i18n="backupText"></p>
-    <p class="hint" id="lastBackupLine"></p>
-    <div class="row">
-      <button type="button" class="btn primary" id="exportBtn" data-i18n="exportBtn"></button>
-      <button type="button" class="btn" id="importBtn" data-i18n="importBtn"></button>
-      <input type="file" id="importFile" accept=".json,application/json" hidden>
-    </div>
-    <div class="importbox" id="importBox" hidden>
-      <p id="importInfo"></p>
-      <div class="row">
-        <button type="button" class="btn primary small" id="impMerge" data-i18n="merge"></button>
-        <button type="button" class="btn small danger" id="impReplace" data-i18n="replace"></button>
-        <button type="button" class="btn small" id="impCancel" data-i18n="cancel"></button>
-      </div>
-    </div>
-    <div id="fallbackBox" hidden>
-      <button type="button" class="btn small" id="copyBtn" data-i18n="copy"></button>
-      <textarea id="fallbackTa" readonly aria-label="JSON"></textarea>
-    </div>
-    <p class="msg" id="backupMsg" role="status"></p>
-  </section>
-
-  <p class="status" id="statusLine" role="status"></p>
+  </nav>
 </div>
 
 <script>
@@ -439,7 +555,13 @@ ms:{
  qDateBad:'Pilih tarikh yang sah, tidak melebihi hari ini.', qOver:'{p}: melebihi baki ({r}).',
  qSaved:'Qada disimpan.', qLeft:'baki {n}',
  today:'Qada hari ini', goalOf:'{d} daripada {g} solat', todayDone:'{d} solat diqada hari ini',
- goalLabel:'Sasaran harian', goalHint:'Letak 0 untuk matikan sasaran. Streak dikira bagi hari berturut-turut yang mencapai sasaran.',
+ goalLabel:'Sasaran qada harian', goalEdit:'Ubah sasaran',
+ tabHome:'Utama', tabDaily:'Harian', tabHist:'Sejarah', tabSet:'Tetapan',
+ setGeneral:'Umum', setWorship:'Ibadah', setData:'Data', setLang:'Bahasa',
+ welcomeT:'Mulakan perjalanan qada anda',
+ welcomeP:'Tambah berapa lama solat anda tertinggal. App akan kira jumlah qada dan jejak kemajuan anda setiap hari.',
+ appFoot:'Qada Solat · versi web',
+ goalHint:'Letak 0 untuk matikan sasaran. Streak dikira bagi hari berturut-turut yang mencapai sasaran.',
  goalHit:'Sasaran hari ini tercapai.', streak:'Streak: {n} hari', best:'Terbaik: {n} hari',
  histTitle:'Sejarah', fAll:'Semua', fMissed:'Tertinggal', fQada:'Qada',
  histEmpty:'Belum ada sejarah.', missedTitle:'Tinggal {dur}', qadaTitle:'Qada {p} ×{n}',
@@ -513,7 +635,13 @@ en:{
  qDateBad:'Pick a valid date, not after today.', qOver:'{p}: more than remaining ({r}).',
  qSaved:'Qada saved.', qLeft:'{n} left',
  today:'Qada today', goalOf:'{d} of {g} prayers', todayDone:'{d} prayers made up today',
- goalLabel:'Daily goal', goalHint:'Set 0 to turn the goal off. A streak counts consecutive days that reached the goal.',
+ goalLabel:'Daily qada goal', goalEdit:'Change goal',
+ tabHome:'Home', tabDaily:'Daily', tabHist:'History', tabSet:'Settings',
+ setGeneral:'General', setWorship:'Worship', setData:'Data', setLang:'Language',
+ welcomeT:'Start your qada journey',
+ welcomeP:'Add how long you missed prayers. The app works out your total qada and tracks your progress each day.',
+ appFoot:'Qada Solat · web version',
+ goalHint:'Set 0 to turn the goal off. A streak counts consecutive days that reached the goal.',
  goalHit:'Today’s goal reached.', streak:'Streak: {n} day(s)', best:'Best: {n} day(s)',
  histTitle:'History', fAll:'All', fMissed:'Missed', fQada:'Qada',
  histEmpty:'No history yet.', missedTitle:'Missed {dur}', qadaTitle:'Qada {p} ×{n}',
@@ -843,12 +971,15 @@ function renderHaidUI(){
   $('#haidNote').hidden=on;
   $('#trkHaidInfo').hidden=!on;
   $('#haidToggle').checked=on;
+  if(document.activeElement!==$('#goalInput'))$('#goalInput').value=state.settings.goal;
   renderLegend();
 }
 function renderHero(){
   const T=totals();
   let total=0,rem=0,done=0;
   PR.forEach(p=>{total+=T.tot[p];rem+=Math.max(0,T.tot[p]-T.done[p]);done+=Math.min(T.done[p],T.tot[p]);});
+  $('#welcome').hidden=total!==0;
+  $('#heroMain').hidden=total===0;
   $('#bigNum').textContent=nf(rem);
   const bar=$('#overallBar'),pace=$('#paceBox');
   if(total===0){
@@ -876,7 +1007,6 @@ function renderDaily(){
   $('#goalMsg').textContent=(goal&&dn>=goal)?t('goalHit'):'';
   if(goal){const s=streaks(goal,per);$('#streakLine').textContent=t('streak',{n:s.cur})+' · '+t('best',{n:s.best});}
   else $('#streakLine').textContent='';
-  if(document.activeElement!==$('#goalInput'))$('#goalInput').value=goal;
 }
 function renderPrayers(){
   const T=totals();
@@ -1137,11 +1267,8 @@ $('#haidForm').addEventListener('submit',e=>{
   selectDate(p.E);
 });
 $('#haidToggle').addEventListener('change',e=>putSettings({haid:e.target.checked}));
-$('#haidNoteBtn').addEventListener('click',()=>{
-  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
-  $('#settingsPanel').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
-  setTimeout(()=>$('#haidToggle').focus(),reduce?0:350);
-});
+$('#haidNoteBtn').addEventListener('click',()=>{go('tetapan');setTimeout(()=>$('#haidToggle').focus(),60);});
+$('#goalEdit').addEventListener('click',()=>{go('tetapan');setTimeout(()=>$('#goalInput').focus(),60);});
 $('#openAdd').addEventListener('click',()=>openAdd(null));
 $('#openQada').addEventListener('click',openQada);
 $('#closeAdd').addEventListener('click',closeM);
@@ -1300,7 +1427,23 @@ $('#impMerge').addEventListener('click',()=>runImport(false));
 $('#impReplace').addEventListener('click',()=>runImport(true));
 $('#impCancel').addEventListener('click',()=>{state.importItems=null;$('#importBox').hidden=true;backupMsg('cancelled');});
 
+/* ---------- tabs ---------- */
+const VIEWS=['utama','harian','sejarah','tetapan'];
+function showView(name){
+  if(VIEWS.indexOf(name)<0)name='utama';
+  VIEWS.forEach(v=>{$('#v-'+v).classList.toggle('on',v===name);});
+  qsa('.tab').forEach(b=>{if(b.dataset.go===name)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+}
+function go(name){
+  try{if(location.hash!=='#'+name)location.hash=name;}catch(e){}
+  showView(name);
+  window.scrollTo(0,0);
+}
+qsa('.tab').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+window.addEventListener('hashchange',()=>showView(location.hash.replace(/^#/,'')));
+
 /* ---------- boot ---------- */
+showView(location.hash.replace(/^#/,''));
 state.selDate=today();
 {const n=new Date();state.cal={y:n.getFullYear(),m:n.getMonth()};}
 applyLang();
@@ -1320,5 +1463,3 @@ renderAll();
 })();
 })();
 </script>
-</body>
-</html>

@@ -2,6 +2,7 @@
 
 Web app untuk mencatat solat yang tertinggal dan menjejak qada.
 
+- Navigasi tab bawah (Utama, Harian, Sejarah, Tetapan) macam app mobile
 - Input tempoh tinggal ikut tahun, bulan dan hari (anggaran: 1 tahun = 365 hari, 1 bulan = 30 hari)
 - Pilih waktu yang tertinggal (Subuh, Zohor, Asar, Maghrib, Isyak)
 - Catat qada yang dah dibuat, dengan sejarah penuh
